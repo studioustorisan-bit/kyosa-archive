@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>キョサのアーカイブ</title>
+<meta name="description" content="キョサ（@kyoru8_2021）のゴールデンカムイファンアートのアーカイブ">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍙</text></svg>">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <h1><a href="./" id="homeLink">キョサのアーカイブ</a></h1>
+  <button id="editBtn" class="btn ghost small" type="button">編集</button>
+</header>
+
+<div id="editBar" class="edit-bar" hidden>
+  <div class="edit-bar-row">
+    <strong>✏️ 編集モード</strong>
+    <div class="seg" id="editFilter" role="tablist">
+      <button type="button" data-f="all" class="on">すべて</button>
+      <button type="button" data-f="check">⚠️要確認<span id="cntCheck"></span></button>
+      <button type="button" data-f="sure">✅済み</button>
+      <button type="button" data-f="hidden">🙈非表示</button>
+    </div>
+  </div>
+  <div class="edit-bar-row">
+    <button type="button" class="btn primary small" id="newPostBtn">＋ 新しい投稿</button>
+    <button type="button" class="btn small" id="tagMgrBtn">🏷 タグの整理</button>
+    <button type="button" class="btn small" id="helpBtn">❓ 使い方</button>
+    <button type="button" class="btn ghost small" id="logoutBtn">編集をやめる</button>
+  </div>
+</div>
+
+<section class="controls">
+  <div class="search-row">
+    <input id="q" type="search" placeholder="検索（例：尾形　クリスマス　第七商事）" autocomplete="off" enterkeyhint="search">
+  </div>
+  <div id="activeTags" class="chips"></div>
+  <details id="tagBrowser" class="tag-browser">
+    <summary>タグから探す</summary>
+    <div id="tagGroups"></div>
+  </details>
+  <div class="time-row">
+    <div id="years" class="chips time-chips" aria-label="年"></div>
+    <div id="months" class="chips time-chips" aria-label="月"></div>
+  </div>
+  <div class="result-row">
+    <span id="resultCount"></span>
+    <button type="button" id="sortBtn" class="btn ghost small">新しい順 ↓</button>
+  </div>
+</section>
+
+<main id="timeline" aria-live="polite"></main>
+<p id="empty" class="empty" hidden>見つかりませんでした。条件を減らしてみてください。</p>
+
+<footer class="site-footer">
+  <p>すべてのイラスト・漫画の著作権はキョサ（<a href="https://x.com/kyoru8_2021" rel="noopener" target="_blank">@kyoru8_2021</a>）に帰属します。無断転載はご遠慮ください。</p>
+  <p>『ゴールデンカムイ』の二次創作です。原作・公式とは関係ありません。</p>
+</footer>
+
+<!-- 投稿ビューア -->
+<dialog id="viewer" class="viewer">
+  <div class="viewer-top">
+    <button type="button" class="btn ghost small" data-close>✕ 閉じる</button>
+    <span class="viewer-nav">
+      <button type="button" class="btn ghost small" id="prevBtn" aria-label="前へ">‹ 前</button>
+      <button type="button" class="btn ghost small" id="nextBtn" aria-label="次へ">次 ›</button>
+    </span>
+  </div>
+  <div class="viewer-body">
+    <div id="vImages" class="v-images"></div>
+    <aside class="v-info">
+      <div id="vEditInfo" class="v-edit-info" hidden></div>
+      <time id="vDate"></time>
+      <p id="vText" class="v-text"></p>
+      <div id="vTags" class="chips"></div>
+      <p><a id="vLink" class="btn small" target="_blank" rel="noopener">X（旧Twitter）で見る ↗</a></p>
+      <button type="button" class="btn primary" id="vEditBtn" hidden>✏️ この投稿を編集</button>
+    </aside>
+  </div>
+</dialog>
+
+<!-- 編集フォーム -->
+<dialog id="editor" class="editor">
+  <form id="editForm" method="dialog">
+    <h2 id="edTitle">投稿を編集</h2>
+    <div id="edImages" class="ed-images"></div>
+    <label id="edFileWrap" class="field" hidden>画像を選ぶ（複数OK）
+      <input type="file" id="edFiles" accept="image/*" multiple>
+    </label>
+
+    <fieldset class="field">
+      <legend>タグ</legend>
+      <div id="edTags" class="chips"></div>
+      <div class="tag-add">
+        <input id="edTagInput" list="allTagsList" placeholder="タグを入力して「追加」" autocomplete="off" enterkeyhint="done">
+        <button type="button" class="btn small" id="edTagAdd">追加</button>
+      </div>
+      <datalist id="allTagsList"></datalist>
+      <details class="quick-tags" open>
+        <summary>タップで追加・外す</summary>
+        <div id="edQuick"></div>
+      </details>
+    </fieldset>
+
+    <fieldset class="field conf">
+      <legend>確認</legend>
+      <label class="radio"><input type="radio" name="conf" value="sure"> ✅ 確認済み（タグはこれでOK）</label>
+      <label class="radio"><input type="radio" name="conf" value="check"> ⚠️ 要確認（あとで見直す）</label>
+      <label>メモ（編集する人にだけ見えます）
+        <textarea id="edNote" rows="2"></textarea>
+      </label>
+    </fieldset>
+
+    <details class="field more">
+      <summary>日付・本文・リンク・表示設定</summary>
+      <label>投稿日時 <input type="datetime-local" id="edDate" required></label>
+      <label>ツイートの本文 <textarea id="edText" rows="3"></textarea></label>
+      <label>ツイートのURL <input type="url" id="edUrl" placeholder="https://x.com/kyoru8_2021/status/..."></label>
+      <label class="check"><input type="checkbox" id="edHidden"> サイトに表示しない（関係ない写真など）</label>
+      <button type="button" class="btn danger small" id="edDelete">🗑 この投稿を削除</button>
+    </details>
+
+    <div class="form-actions">
+      <button type="button" class="btn" data-close>キャンセル</button>
+      <button type="submit" class="btn primary" id="edSave">保存する</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ログイン -->
+<dialog id="login" class="small-dialog">
+  <form id="loginForm" method="dialog">
+    <h2>編集するには</h2>
+    <label>パスワード <input type="password" id="loginPw" autocomplete="current-password" required></label>
+    <label class="check"><input type="checkbox" id="loginRemember" checked> この端末ではログインしたままにする</label>
+    <p id="loginMsg" class="msg"></p>
+    <div class="form-actions">
+      <button type="button" class="btn" data-close>やめる</button>
+      <button type="submit" class="btn primary">入る</button>
+    </div>
+    <p class="tiny"><a href="#" id="openSetup">初期設定・パスワード変更（管理者用）</a></p>
+  </form>
+</dialog>
+
+<!-- 初期設定 -->
+<dialog id="setup" class="small-dialog">
+  <form id="setupForm" method="dialog">
+    <h2>初期設定（管理者用）</h2>
+    <p class="tiny">GitHubのアクセストークンを、編集用パスワードで暗号化してサイトに保存します。トークンそのものは公開されません。詳しくは README を見てください。</p>
+    <label>リポジトリ（owner/repo） <input id="suRepo" required placeholder="yourname/kyosa-archive"></label>
+    <label>ブランチ <input id="suBranch" value="main" required></label>
+    <label>GitHub トークン <input type="password" id="suToken" required autocomplete="off"></label>
+    <label>編集用パスワード（8文字以上） <input type="password" id="suPw" minlength="8" required autocomplete="new-password"></label>
+    <label>パスワード（確認） <input type="password" id="suPw2" minlength="8" required autocomplete="new-password"></label>
+    <p id="setupMsg" class="msg"></p>
+    <div class="form-actions">
+      <button type="button" class="btn" data-close>やめる</button>
+      <button type="submit" class="btn primary">保存する</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- タグ整理 -->
+<dialog id="tagMgr" class="editor">
+  <h2>タグの整理</h2>
+  <p class="tiny">タグ名の変更（まちがいの修正・まとめる）、分類の変更、削除ができます。変更はすべての投稿に反映されます。</p>
+  <input id="tmFilter" type="search" placeholder="タグをしぼりこむ">
+  <div id="tmList" class="tm-list"></div>
+  <div class="form-actions">
+    <button type="button" class="btn" data-close>閉じる</button>
+  </div>
+</dialog>
+
+<!-- 使い方 -->
+<dialog id="help" class="small-dialog">
+  <h2>使い方</h2>
+  <ol class="help">
+    <li><b>⚠️ 要確認</b> を押すと、自動でつけたタグに自信がない投稿だけが出ます。メモに「何が分からなかったか」が書いてあります。</li>
+    <li>投稿をタップ →「✏️ この投稿を編集」。</li>
+    <li>タグの <b>×</b> で外す、下のボタンをタップで追加。新しいタグは入力して「追加」。</li>
+    <li>よければ <b>✅ 確認済み</b> にして「保存する」。</li>
+    <li>保存すると1〜2分でみんなが見るページに反映されます。</li>
+    <li>新しく描いた絵は「＋ 新しい投稿」から画像を選んで追加できます。</li>
+  </ol>
+  <p class="tiny">「要確認」やメモは、編集モードの人にしか表示されません。</p>
+  <div class="form-actions"><button type="button" class="btn primary" data-close>OK</button></div>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="assets/app.js"></script>
+</body>
+</html>
