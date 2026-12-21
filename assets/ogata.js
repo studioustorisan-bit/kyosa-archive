@@ -132,17 +132,17 @@
     return !shroom && !document.hidden && ratio >= 0.4 && st.mode !== 'eat' && !document.querySelector('dialog[open]');
   }
   function trySpawn() { canSpawn() ? spawn() : schedule(6); }
+  // Outer box is moved only with a GPU transform (no left/top, no CSS filter):
+  // iPhone Safari leaves smeared trails when a filtered element is repositioned.
+  function place(el, x, y) { el._x = x; el._y = y; el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`; }
   function spawn() {
     if (shroom) return;
-    const el = document.createElement('img');
-    el.src = 'img/ogata/shiitake.png';
-    el.alt = 'しいたけ';
+    const el = document.createElement('div');
     el.className = 'shiitake';
-    el.draggable = false;
     el.title = '尾形にあげる？（ドラッグ）';
+    el.innerHTML = '<div class="sh-anim"><img class="sh-shadow" src="img/ogata/shiitake-shadow.png" alt="" draggable="false"><img class="sh-body" src="img/ogata/shiitake.png" alt="しいたけ" draggable="false"></div>';
     const vw = document.documentElement.clientWidth, vh = innerHeight;
-    el.style.left = `${scrollX + rand(12, vw - 70)}px`;
-    el.style.top = `${scrollY + rand(Math.min(80, vh * 0.15), vh - 90)}px`;
+    place(el, scrollX + rand(12, vw - 70), scrollY + rand(Math.min(80, vh * 0.15), vh - 90));
     document.body.appendChild(el);
     shroom = el;
     armLife(25);
@@ -170,8 +170,7 @@
     });
     el.addEventListener('pointermove', (e) => {
       if (e.pointerId !== id) return;
-      el.style.left = `${e.clientX - ox + scrollX}px`;
-      el.style.top = `${e.clientY - oy + scrollY}px`;
+      place(el, e.clientX - ox + scrollX, e.clientY - oy + scrollY);
     });
     const end = (e) => {
       if (e.pointerId !== id) return;
@@ -188,11 +187,9 @@
   function feed(el, o) {
     shroom = null; clearTimeout(lifeTimer);
     // gulp: fly into the mouth
-    el.style.transition = 'left .2s ease-in, top .2s ease-in, transform .2s ease-in, opacity .2s';
-    el.style.animation = 'none';
-    el.style.left = `${o.left + o.width / 2 - el.offsetWidth / 2 + scrollX}px`;
-    el.style.top = `${o.top + o.height * 0.62 - el.offsetHeight / 2 + scrollY}px`;
-    el.style.transform = 'scale(.15)';
+    el.classList.add('gulp');
+    el.style.transition = 'transform .2s ease-in, opacity .2s';
+    place(el, o.left + o.width / 2 - el.offsetWidth / 2 + scrollX, o.top + o.height * 0.62 - el.offsetHeight / 2 + scrollY);
     el.style.opacity = '0';
     setTimeout(() => el.remove(), 260);
     // start munching where he is

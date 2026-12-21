@@ -63,15 +63,20 @@ img { max-width: 100%; display: block; }
   pointer-events: none;
 }
 
-/* shiitake */
+/* shiitake (outer box is positioned with transform only; no CSS filters — avoids Safari trails) */
 .shiitake {
-  position: absolute; z-index: 60; width: 54px; height: auto; cursor: grab; touch-action: none;
-  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-  filter: drop-shadow(2px 3px 0 rgba(0,0,0,.25));
-  animation: shiitake-pop .45s cubic-bezier(.3,1.6,.5,1) both, shiitake-wobble 1.8s ease-in-out .45s infinite;
+  position: absolute; left: 0; top: 0; z-index: 60; width: 54px; cursor: grab; touch-action: none;
+  will-change: transform; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
-.shiitake.dragging { cursor: grabbing; animation: none; filter: drop-shadow(5px 8px 0 rgba(0,0,0,.25)); transform: scale(1.15) rotate(-8deg); }
-.shiitake.bye { animation: shiitake-bye .4s ease-in both; }
+.shiitake img { width: 100%; height: auto; display: block; pointer-events: none; }
+.sh-anim { position: relative; transform-origin: 50% 80%; animation: shiitake-pop .45s cubic-bezier(.3,1.6,.5,1) both, shiitake-wobble 1.8s ease-in-out .45s infinite; }
+.sh-shadow { position: absolute; left: 0; top: 0; transform: translate(2px, 3px); transition: transform .15s; }
+.sh-body { position: relative; }
+.shiitake.dragging { cursor: grabbing; }
+.shiitake.dragging .sh-anim { animation: none; transform: scale(1.15) rotate(-8deg); }
+.shiitake.dragging .sh-shadow { transform: translate(6px, 9px); }
+.shiitake.gulp .sh-anim { animation: none; transform: scale(.15); transition: transform .2s ease-in; }
+.shiitake.bye .sh-anim { animation: shiitake-bye .4s ease-in both; }
 @keyframes shiitake-pop { from { transform: scale(0) rotate(-30deg); } to { transform: scale(1) rotate(0); } }
 @keyframes shiitake-wobble { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-3px); } }
 @keyframes shiitake-bye { to { transform: scale(0) rotate(40deg); opacity: 0; } }
@@ -224,6 +229,6 @@ input[type=radio], input[type=checkbox] { width: 20px; height: 20px; accent-colo
 .toast.err::before { content: "！ "; font-weight: 900; }
 
 @media (prefers-reduced-motion: reduce) {
-  .shiitake { animation: none; }
+  .sh-anim { animation: none; }
   .card { transition: none; }
 }
