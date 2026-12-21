@@ -75,3 +75,10 @@ link in a day or so. The zip contains every tweet and its original images
 (`data/tweets.js`, `data/tweets_media/`). Upload the zip (or just those two) to this repository
 or a new session, and the import + tagging can be redone the same way: drawings only, garden and
 food photos skipped, uncertain ones marked ⚠️要確認.
+
+## The bouncing Ogata
+
+`assets/ogata.js` + `img/ogata/*.png`. Ogata hops around the title. Every so often a shiitake
+pops up somewhere on screen: drag it onto him and he munches for 3 s, then stays sad for 30 s.
+Tapping him makes him jump. It pauses when the title is scrolled off screen and stays still for
+people who turn on "reduce motion". To swap the faces, replace the PNGs (same size, transparent).

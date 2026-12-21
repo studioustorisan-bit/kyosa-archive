@@ -6,29 +6,34 @@
 <title>キョサのアーカイブ</title>
 <meta name="description" content="キョサ（@kyoru8_2021）のゴールデンカムイファンアートのアーカイブ">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍙</text></svg>">
+<link rel="icon" href="img/ogata/default.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<header class="site-header">
+<header class="site-header" id="stage">
   <h1><a href="./" id="homeLink">キョサのアーカイブ</a></h1>
-  <button id="editBtn" class="btn ghost small" type="button">編集</button>
+  <button id="editBtn" class="btn small" type="button">編集</button>
+  <div id="ogataShadow" class="ogata-shadow" aria-hidden="true"></div>
+  <div id="ogata" class="ogata" aria-hidden="true"><img src="img/ogata/default.png" alt="" draggable="false"></div>
 </header>
 
 <div id="editBar" class="edit-bar" hidden>
   <div class="edit-bar-row">
-    <strong>✏️ 編集モード</strong>
+    <strong>✎ 編集モード</strong>
     <div class="seg" id="editFilter" role="tablist">
       <button type="button" data-f="all" class="on">すべて</button>
-      <button type="button" data-f="check">⚠️要確認<span id="cntCheck"></span></button>
-      <button type="button" data-f="sure">✅済み</button>
-      <button type="button" data-f="hidden">🙈非表示</button>
+      <button type="button" data-f="check">！要確認<span id="cntCheck"></span></button>
+      <button type="button" data-f="sure">✓済み</button>
+      <button type="button" data-f="hidden">非表示</button>
     </div>
   </div>
   <div class="edit-bar-row">
     <button type="button" class="btn primary small" id="newPostBtn">＋ 新しい投稿</button>
-    <button type="button" class="btn small" id="tagMgrBtn">🏷 タグの整理</button>
-    <button type="button" class="btn small" id="helpBtn">❓ 使い方</button>
+    <button type="button" class="btn small" id="tagMgrBtn"># タグの整理</button>
+    <button type="button" class="btn small" id="helpBtn">？ 使い方</button>
     <button type="button" class="btn ghost small" id="logoutBtn">編集をやめる</button>
   </div>
 </div>
@@ -77,7 +82,7 @@
       <p id="vText" class="v-text"></p>
       <div id="vTags" class="chips"></div>
       <p><a id="vLink" class="btn small" target="_blank" rel="noopener">X（旧Twitter）で見る ↗</a></p>
-      <button type="button" class="btn primary" id="vEditBtn" hidden>✏️ この投稿を編集</button>
+      <button type="button" class="btn primary" id="vEditBtn" hidden>✎ この投稿を編集</button>
     </aside>
   </div>
 </dialog>
@@ -107,8 +112,8 @@
 
     <fieldset class="field conf">
       <legend>確認</legend>
-      <label class="radio"><input type="radio" name="conf" value="sure"> ✅ 確認済み（タグはこれでOK）</label>
-      <label class="radio"><input type="radio" name="conf" value="check"> ⚠️ 要確認（あとで見直す）</label>
+      <label class="radio"><input type="radio" name="conf" value="sure"> ✓ 確認済み（タグはこれでOK）</label>
+      <label class="radio"><input type="radio" name="conf" value="check"> ！要確認（あとで見直す）</label>
       <label>メモ（編集する人にだけ見えます）
         <textarea id="edNote" rows="2"></textarea>
       </label>
@@ -120,7 +125,7 @@
       <label>ツイートの本文 <textarea id="edText" rows="3"></textarea></label>
       <label>ツイートのURL <input type="url" id="edUrl" placeholder="https://x.com/kyoru8_2021/status/..."></label>
       <label class="check"><input type="checkbox" id="edHidden"> サイトに表示しない（関係ない写真など）</label>
-      <button type="button" class="btn danger small" id="edDelete">🗑 この投稿を削除</button>
+      <button type="button" class="btn danger small" id="edDelete">この投稿を削除</button>
     </details>
 
     <div class="form-actions">
@@ -178,10 +183,10 @@
 <dialog id="help" class="small-dialog">
   <h2>使い方</h2>
   <ol class="help">
-    <li><b>⚠️ 要確認</b> を押すと、自動でつけたタグに自信がない投稿だけが出ます。メモに「何が分からなかったか」が書いてあります。</li>
-    <li>投稿をタップ →「✏️ この投稿を編集」。</li>
+    <li><b>！要確認</b> を押すと、自動でつけたタグに自信がない投稿だけが出ます。メモに「何が分からなかったか」が書いてあります。</li>
+    <li>投稿をタップ →「✎ この投稿を編集」。</li>
     <li>タグの <b>×</b> で外す、下のボタンをタップで追加。新しいタグは入力して「追加」。</li>
-    <li>よければ <b>✅ 確認済み</b> にして「保存する」。</li>
+    <li>よければ <b>✓ 確認済み</b> にして「保存する」。</li>
     <li>保存すると1〜2分でみんなが見るページに反映されます。</li>
     <li>新しく描いた絵は「＋ 新しい投稿」から画像を選んで追加できます。</li>
   </ol>
@@ -191,5 +196,6 @@
 
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="assets/app.js"></script>
+<script src="assets/ogata.js"></script>
 </body>
 </html>

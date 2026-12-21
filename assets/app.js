@@ -141,7 +141,7 @@
     const cls = ['card'];
     let badge = '';
     if (S.edit && p.hidden) { cls.push('is-hidden'); badge = '<span class="badge hidden">非表示</span>'; }
-    else if (S.edit && p.confidence === 'check') { cls.push('is-check'); badge = '<span class="badge check">⚠️ 要確認</span>'; }
+    else if (S.edit && p.confidence === 'check') { cls.push('is-check'); badge = '<span class="badge check">！要確認</span>'; }
     return `<button type="button" class="${cls.join(' ')}" data-i="${i}">
       <div class="thumb">${img ? `<img src="${esc(img.thumb)}" alt="" loading="lazy" decoding="async">` : ''}</div>
       ${badge}${p.images.length > 1 ? `<span class="count">${p.images.length}枚</span>` : ''}
@@ -180,7 +180,7 @@
     $('#vEditBtn').hidden = !S.edit;
     const info = $('#vEditInfo');
     info.hidden = !S.edit || (p.confidence !== 'check' && !p.note && !p.hidden);
-    info.textContent = S.edit ? [p.hidden ? '🙈 非表示中' : '', p.confidence === 'check' ? '⚠️ 要確認' : '✅ 確認済み', p.note ? 'メモ：' + p.note : ''].filter(Boolean).join('\n') : '';
+    info.textContent = S.edit ? [p.hidden ? '非表示中' : '', p.confidence === 'check' ? '！要確認' : '✓ 確認済み', p.note ? 'メモ：' + p.note : ''].filter(Boolean).join('\n') : '';
     $('#prevBtn').disabled = i <= 0;
     $('#nextBtn').disabled = i >= S.list.length - 1;
     const dlg = $('#viewer');
@@ -291,7 +291,7 @@
       if (withMeta) files.push({ path: SITE_ROOT() + 'data/tags.json', content: utf8b64(metaJson()) });
       try {
         await commitFiles(files, message);
-        toast('保存しました ✅（みんなのページには1〜2分で反映されます）', false, 4500);
+        toast('保存しました ✓（みんなのページには1〜2分で反映されます）', false, 4500);
         return true;
       } catch (e) {
         console.error(e, e.body);
@@ -358,7 +358,7 @@
       store.setItem(STORE_KEY, JSON.stringify(auth));
       $('#login').close();
       await enterEdit(auth);
-      if (S.edit) toast('編集モードになりました。⚠️要確認 から見ていくのがおすすめです。', false, 5000);
+      if (S.edit) toast('編集モードになりました。！要確認 から見ていくのがおすすめです。', false, 5000);
     } catch {
       msg.textContent = 'パスワードがちがいます。';
     }
