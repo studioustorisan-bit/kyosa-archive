@@ -88,6 +88,7 @@ img { max-width: 100%; display: block; }
   padding: 7px 14px; border-radius: var(--radius); cursor: pointer; text-decoration: none;
   display: inline-flex; align-items: center; gap: 4px; min-height: 40px;
 }
+.more-btn { display: block; margin: 18px auto 8px; }
 .btn:hover { background: var(--tone-light), var(--paper); }
 .btn:active { transform: translate(1px, 1px); }
 .btn.small { font-size: .85rem; padding: 4px 12px; min-height: 34px; }
@@ -160,6 +161,8 @@ img { max-width: 100%; display: block; }
 .card .meta { padding: 7px 10px 9px; display: grid; gap: 3px; }
 .card time { font-size: .78rem; color: var(--muted); font-weight: 700; }
 .card .ctags { font-size: .75rem; line-height: 1.45; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.card .count ~ .play { top: 32px; }
+.card .play { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; display: grid; place-items: center; background: var(--ink); color: #fff; font-size: .75rem; border-radius: 50%; padding-left: 2px; }
 .card .count { position: absolute; top: 6px; right: 6px; background: var(--ink); color: #fff; font-size: .72rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; }
 .badge { position: absolute; top: 6px; left: 6px; font-size: .74rem; padding: 1px 8px; border-radius: 4px; font-weight: 900; }
 .badge.check { background: var(--ink); color: #fff; box-shadow: 0 0 0 2px #fff; }
@@ -181,7 +184,7 @@ dialog::backdrop { background: radial-gradient(circle, rgba(0,0,0,.55) 1px, tran
 @media (max-width: 899px) { .v-info { order: -1; } }
 @media (min-width: 900px) { .viewer-body { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; } .v-info { position: sticky; top: 64px; } }
 .v-images { display: grid; gap: 10px; justify-items: center; grid-template-columns: minmax(0, 1fr); }
-.v-images img { height: auto; width: auto; max-width: 100%; border: 2px solid var(--ink); background: var(--tone-light), #fff; }
+.v-images img, .v-images video { height: auto; width: auto; max-width: 100%; border: 2px solid var(--ink); background: var(--tone-light), #fff; }
 .v-info { display: grid; gap: 10px; align-content: start; }
 .v-info time { color: var(--muted); font-size: .9rem; font-weight: 700; }
 .v-text { white-space: pre-wrap; margin: 0; }

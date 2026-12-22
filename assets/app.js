@@ -116,21 +116,44 @@
     $('#sortBtn').textContent = S.desc ? '新しい順 ↓' : '古い順 ↑';
     $('#empty').hidden = list.length > 0;
 
-    // timeline grouped by month
+    S.shown = PAGE;
+    renderTimeline();
+
+    renderTagBrowser(base);
+    if (S.edit) $('#cntCheck').textContent = `(${S.posts.filter((p) => p.confidence === 'check' && !p.hidden).length})`;
+  }
+
+  // timeline grouped by month, drawn in pages so 2000+ posts stay light on phones
+  const PAGE = 60;
+  let moreObs = null;
+  function renderTimeline() {
+    const list = S.list;
+    const perMonth = new Map();
+    list.forEach((p) => { const ym = p.date.slice(0, 7); perMonth.set(ym, (perMonth.get(ym) || 0) + 1); });
     const groups = [];
     let cur = null;
-    list.forEach((p, i) => {
+    list.slice(0, S.shown).forEach((p, i) => {
       const ym = p.date.slice(0, 7);
       if (!cur || cur.ym !== ym) { cur = { ym, items: [] }; groups.push(cur); }
       cur.items.push([p, i]);
     });
+    const rest = list.length - Math.min(S.shown, list.length);
     $('#timeline').innerHTML = groups.map((g) => {
       const [y, m] = g.ym.split('-');
-      return `<section class="month"><h2>${y}年${+m}月 <span class="n">${g.items.length}件</span></h2><div class="grid">${g.items.map(([p, i]) => card(p, i)).join('')}</div></section>`;
-    }).join('');
-
-    renderTagBrowser(base);
-    if (S.edit) $('#cntCheck').textContent = `(${S.posts.filter((p) => p.confidence === 'check' && !p.hidden).length})`;
+      return `<section class="month"><h2>${y}年${+m}月 <span class="n">${perMonth.get(g.ym)}件</span></h2><div class="grid">${g.items.map(([p, i]) => card(p, i)).join('')}</div></section>`;
+    }).join('') + (rest > 0 ? `<button type="button" class="btn more-btn" id="moreBtn">もっと見る（あと ${rest} 件）</button>` : '');
+    if (moreObs) moreObs.disconnect();
+    const mb = $('#moreBtn');
+    if (mb && 'IntersectionObserver' in window) {
+      moreObs = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) showMore(); }, { rootMargin: '600px' });
+      moreObs.observe(mb);
+    }
+  }
+  function showMore() {
+    const y = window.scrollY;
+    S.shown += PAGE;
+    renderTimeline();
+    window.scrollTo(0, y);
   }
 
   function card(p, i) {
@@ -144,7 +167,7 @@
     else if (S.edit && p.confidence === 'check') { cls.push('is-check'); badge = '<span class="badge check">！要確認</span>'; }
     return `<button type="button" class="${cls.join(' ')}" data-i="${i}">
       <div class="thumb">${img ? `<img src="${esc(img.thumb)}" alt="" loading="lazy" decoding="async">` : ''}</div>
-      ${badge}${p.images.length > 1 ? `<span class="count">${p.images.length}枚</span>` : ''}
+      ${badge}${p.images.length > 1 ? `<span class="count">${p.images.length}枚</span>` : ''}${p.images.some((im) => im.video) ? '<span class="play" aria-label="動画">▶</span>' : ''}
       <div class="meta"><time>${fmtDate(p.date)}</time><div class="ctags">${esc(shown)}</div></div>
     </button>`;
   }
@@ -175,8 +198,10 @@
     S.viewIdx = i;
     const p = S.list[i];
     if (!p) return;
-    $('#vImages').innerHTML = p.images.map((im, k) => `<img src="${esc(im.full)}" alt="${k + 1}枚目" width="${im.w || ''}" height="${im.h || ''}" loading="${k ? 'lazy' : 'eager'}">`).join('')
-      + (p.tags.includes('動画') ? '<p class="video-note">※動画の投稿です。動きはXで見られます。</p>' : '');
+    $('#vImages').innerHTML = p.images.map((im, k) => (im.video
+      ? `<video src="${esc(im.video)}" poster="${esc(im.full)}" width="${im.w || ''}" height="${im.h || ''}" playsinline preload="metadata" ${im.loop ? 'autoplay loop muted' : 'controls'}></video>`
+      : `<img src="${esc(im.full)}" alt="${k + 1}枚目" width="${im.w || ''}" height="${im.h || ''}" loading="${k ? 'lazy' : 'eager'}">`)).join('')
+      + (p.tags.includes('動画') && !p.images.some((im) => im.video) ? '<p class="video-note">※動画の投稿です。動きはXで見られます。</p>' : '');
     $('#vDate').textContent = p.date.replace('T', ' ').replace(/-/g, '/');
     $('#vText').textContent = p.text || '';
     $('#vTags').innerHTML = p.tags.map((t) => `<button type="button" class="chip${isChar(t) ? ' char' : ''}" data-vtag="${esc(t)}">#${esc(t)}</button>`).join('');
@@ -201,6 +226,7 @@
     const t = e.target.closest('button, a');
     if (!t) return;
     if (t.dataset.i !== undefined && t.classList.contains('card')) return openViewer(+t.dataset.i);
+    if (t.id === 'moreBtn') return showMore();
     if (t.dataset.tag !== undefined) { S.tags.has(t.dataset.tag) ? S.tags.delete(t.dataset.tag) : S.tags.add(t.dataset.tag); return render(); }
     if (t.dataset.untag !== undefined) { S.tags.delete(t.dataset.untag); return render(); }
     if (t.dataset.clear) { S.tags.clear(); S.q = ''; $('#q').value = ''; S.year = S.month = null; return render(); }
@@ -539,7 +565,7 @@
     S.posts = S.posts.filter((x) => x !== p);
     $('#editor').close();
     render();
-    const files = p.images.flatMap((im) => [{ path: SITE_ROOT() + im.full, delete: true }, { path: SITE_ROOT() + im.thumb, delete: true }]);
+    const files = p.images.flatMap((im) => [im.full, im.thumb, im.video].filter(Boolean).map((f) => ({ path: SITE_ROOT() + f, delete: true })));
     await save(`投稿を削除 ${p.date.slice(0, 10)}`, files);
   });
   $('#vEditBtn').addEventListener('click', () => openEditor(S.list[S.viewIdx]));
