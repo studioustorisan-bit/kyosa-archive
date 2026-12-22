@@ -81,9 +81,11 @@ food photos skipped, uncertain ones marked ⚠️要確認.
 `assets/ogata.js` + `img/ogata/*.png`. Ogata hops around the title.
 
 * Tap him: he jumps. Tap 5 times quickly: he gets mad for 5 seconds.
-* Every so often a snack pops up somewhere on screen. Drag it onto him and he munches for 3 s:
+* Now and then he slowly rolls along the ground (one or two full turns).
+* Every so often a snack pops up wherever you are on the page, even when Ogata is off screen.
+  Drag it onto him (hold it near the top or bottom edge to scroll the page) and he munches for 3 s:
   * しいたけ → sad for 30 s
-  * あんこう鍋 → happy for 30 s (with floating ♪)
+  * あんこう鍋 → happy for 30 s
 
 It pauses when the title is scrolled off screen and stays still for people who turn on
 "reduce motion". To swap the faces, replace the PNGs (same size, transparent).

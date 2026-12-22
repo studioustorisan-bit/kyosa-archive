@@ -1,6 +1,8 @@
 /* Bouncing Ogata in the title area + snack feeding. Purely decorative.
  *  - tap him: hop. Tap 5 times quickly: mad for 5 s.
- *  - a snack pops up now and then. Drag it onto him:
+ *  - now and then he slowly rolls along the ground.
+ *  - a snack pops up now and then, anywhere on the page. Drag it onto him
+ *    (dragging near the top/bottom edge scrolls the page):
  *      shiitake → munch 3 s → sad 30 s
  *      anko nabe (anglerfish hotpot) → munch 3 s → happy 30 s
  */
@@ -35,7 +37,8 @@
     action: null, actionT: 0,       // null | eat | mad
     munchT: 0, munchOn: false, food: null,
     taps: 0, lastTap: 0,
-    dragging: false, noteT: 1,
+    dragging: false,
+    rot: 0, rollDir: 1, rollLeft: 0, nextRoll: 0,   // rolling (degrees)
   };
   let W = 0, H = 0, size = 0, h = 0, groundY = 0, maxRise = 0;
   function measure() {
@@ -56,6 +59,7 @@
   function currentFace() {
     if (st.action === 'eat') return st.munchOn ? 'munch' : 'default';
     if (st.action === 'mad') return 'mad';
+    if (st.action === 'roll' && st.mood === 'normal') return 'default';
     return MOOD_FACE[st.mood];
   }
   function setMood(m, ms = 30000) { st.mood = m; st.moodUntil = performance.now() + ms; }
@@ -83,21 +87,19 @@
       if (st.actionT <= 0) st.action = null;
     }
     if (st.mood !== 'normal' && now > st.moodUntil && st.action !== 'eat') { st.mood = 'normal'; if (!reduced && st.onGround) jump(1); }
-    if (st.mood === 'happy' && st.action !== 'eat') {
-      st.noteT -= dt;
-      if (st.noteT <= 0) { st.noteT = rand(0.5, 0.9); note(); }
-    }
     setFace(currentFace());
     if (reduced) return;
 
     const sty = style();
+    if (st.action === 'roll') { roll(dt, now); return; }
     if (st.onGround) {
       st.y = groundY;
       if (st.action !== 'eat') {
         st.groundT -= dt;
         if (st.groundT <= 0) {
           if (Math.random() < 0.12) st.vx = -st.vx;           // change of heart
-          jump(sty.power());
+          if (!st.action && now > st.nextRoll && Math.random() < 0.08) startRoll();
+          else jump(sty.power());
         }
       }
     } else {
@@ -116,6 +118,34 @@
     }
   }
 
+  // ---------- slow roll: one or two full turns along the ground ----------
+  const ROLL_SPEED = 140;   // degrees per second (sad: slower)
+  function startRoll() {
+    st.action = 'roll';
+    st.rollDir = st.vx >= 0 ? 1 : -1;
+    st.rollLeft = 360 * (Math.random() < 0.7 ? 1 : 2);
+    st.rot = 0;
+  }
+  function endRoll(now) {
+    st.action = null; st.rot = 0; st.groundT = 0.5;
+    st.nextRoll = now + rand(15000, 35000);
+    st.sv += 2.5;
+  }
+  function roll(dt, now) {
+    const w = ROLL_SPEED * (st.mood === 'sad' ? 0.6 : 1) * dt;
+    const r = size * 0.45;
+    st.rot += st.rollDir * w;
+    st.rollLeft -= w;
+    st.x += st.rollDir * (w * Math.PI / 180) * r;
+    if (st.x < 0) { st.x = 0; st.rollDir = 1; }
+    if (st.x > W - size) { st.x = W - size; st.rollDir = -1; }
+    if (st.rollLeft <= 0) {
+      // finish upright: keep going until the turn lines up with 0°
+      const m = ((st.rot % 360) + 360) % 360;
+      if (m < w * 1.5 || 360 - m < w * 1.5) endRoll(now);
+    }
+  }
+
   function draw() {
     const air = groundY - st.y;
     const stretch = st.onGround ? 0 : clamp(Math.abs(st.vy) * 0.00022, 0, 0.12);
@@ -124,23 +154,20 @@
     let tilt = st.onGround ? 0 : clamp(st.vx * 0.06, -8, 8) * (reduced ? 1 : style().tilt);
     let shake = 0;
     if (st.action === 'mad') { shake = rand(-2.5, 2.5); tilt += rand(-4, 4); }
-    og.style.transform = `translate3d(${(st.x + shake).toFixed(1)}px, ${(st.y - h).toFixed(1)}px, 0)`;
-    img.style.transform = `rotate(${tilt.toFixed(2)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+    let lift = 0, spin = '';
+    if (st.rot) {
+      // rotate about the head's centre; keep the (roughly oval) head resting on the ground
+      const a = st.rot * Math.PI / 180, hh = h / 2;
+      const support = Math.hypot(size * 0.45 * Math.sin(a), h * 0.47 * Math.cos(a));
+      lift = h * 0.47 - support;
+      spin = `translateY(${(-hh).toFixed(1)}px) rotate(${st.rot.toFixed(1)}deg) translateY(${hh.toFixed(1)}px) `;
+    }
+    og.style.transform = `translate3d(${(st.x + shake).toFixed(1)}px, ${(st.y - h + lift).toFixed(1)}px, 0)`;
+    img.style.transform = `${spin}rotate(${tilt.toFixed(2)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
     const k = clamp(1 - air / (maxRise * 1.6), 0.35, 1);
     const sh = shadow.offsetHeight || size * 0.22;
     shadow.style.transform = `translate3d(${st.x.toFixed(1)}px, ${(groundY - sh / 2).toFixed(1)}px, 0) scale(${(k * (1 + st.s * 0.5)).toFixed(3)}, ${k.toFixed(3)})`;
     shadow.style.opacity = (0.35 + 0.65 * k).toFixed(2);
-  }
-
-  // little ♪ that float up while he is happy
-  function note() {
-    const n = document.createElement('span');
-    n.className = 'og-note';
-    n.textContent = Math.random() < 0.5 ? '♪' : '♡';
-    n.style.transform = `translate3d(${(st.x + size * rand(0.1, 0.8)).toFixed(0)}px, ${(st.y - h).toFixed(0)}px, 0)`;
-    n.style.setProperty('--dx', `${rand(-18, 18).toFixed(0)}px`);
-    stage.appendChild(n);
-    setTimeout(() => n.remove(), 1300);
   }
 
   // ---------- loop, only while the header is on screen ----------
@@ -154,24 +181,23 @@
   }
   function start() { if (!raf && visible && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   function stop() { cancelAnimationFrame(raf); raf = 0; }
-  let ratio = 1;
-  new IntersectionObserver(([e]) => { ratio = e.intersectionRatio; visible = e.isIntersecting; visible ? start() : stop(); }, { threshold: [0, 0.4, 1] }).observe(stage);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(stage);
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
   draw();
   start();
 
   // tap → hop; 5 quick taps → mad for 5 s
   og.addEventListener('click', () => {
-    if (st.action) return;
+    if (st.action && st.action !== 'roll') return;
     const now = performance.now();
     st.taps = now - st.lastTap < 1500 ? st.taps + 1 : 1;
     st.lastTap = now;
     if (st.taps >= 5) {
-      st.taps = 0; st.action = 'mad'; st.actionT = 5; st.sv += 5;
+      st.taps = 0; st.action = 'mad'; st.actionT = 5; st.sv += 5; st.rot = 0;
       setFace('mad');
       return;
     }
-    if (reduced) { st.sv += 4; return; }
+    if (reduced || st.action === 'roll') { st.sv += 4; return; }
     if (st.onGround) jump(1); else st.vy = Math.min(st.vy, -300);
   });
 
@@ -179,7 +205,7 @@
   let snack = null, lifeTimer = 0, spawnTimer = 0;
   function schedule(sec) { clearTimeout(spawnTimer); spawnTimer = setTimeout(trySpawn, sec * 1000); }
   function canSpawn() {
-    return !snack && !document.hidden && ratio >= 0.4 && st.action !== 'eat' && !document.querySelector('dialog[open]');
+    return !snack && !document.hidden && st.action !== 'eat' && !document.querySelector('dialog[open]');
   }
   function trySpawn() { canSpawn() ? spawn() : schedule(6); }
   // The outer box moves only with a GPU transform (no left/top, no CSS filter):
@@ -212,22 +238,36 @@
     schedule(rand(30, 80));
   }
   function makeDraggable(el) {
-    let ox = 0, oy = 0, id = null;
+    let ox = 0, oy = 0, id = null, px = 0, py = 0, edgeRaf = 0;
+    const follow = () => place(el, px - ox + scrollX, py - oy + scrollY);
+    // holding the snack near the top/bottom edge scrolls the page, so it can be
+    // carried up to Ogata from anywhere
+    function edgeScroll() {
+      const zone = Math.min(90, innerHeight * 0.14);
+      let dy = 0;
+      if (py < zone) dy = -(zone - py);
+      else if (py > innerHeight - zone) dy = py - (innerHeight - zone);
+      if (dy) { scrollBy(0, Math.round(dy * 0.35)); follow(); }
+      edgeRaf = id === null ? 0 : requestAnimationFrame(edgeScroll);
+    }
     el.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       id = e.pointerId; el.setPointerCapture(id);
       const r = el.getBoundingClientRect();
-      ox = e.clientX - r.left; oy = e.clientY - r.top;
+      ox = e.clientX - r.left; oy = e.clientY - r.top; px = e.clientX; py = e.clientY;
       el.classList.add('dragging'); st.dragging = true;
       clearTimeout(lifeTimer);
+      if (!edgeRaf) edgeRaf = requestAnimationFrame(edgeScroll);
     });
     el.addEventListener('pointermove', (e) => {
       if (e.pointerId !== id) return;
-      place(el, e.clientX - ox + scrollX, e.clientY - oy + scrollY);
+      px = e.clientX; py = e.clientY;
+      follow();
     });
     const end = (e) => {
       if (e.pointerId !== id) return;
       id = null; st.dragging = false;
+      cancelAnimationFrame(edgeRaf); edgeRaf = 0;
       el.classList.remove('dragging');
       const s = el.getBoundingClientRect(), o = og.getBoundingClientRect();
       const cx = s.left + s.width / 2, cy = s.top + s.height / 2, pad = 16;
@@ -246,12 +286,12 @@
     setTimeout(() => el.remove(), 260);
     // munch where he is (a snack calms him down if he was mad)
     st.food = el.dataset.type;
-    st.action = 'eat'; st.actionT = 3; st.munchT = 0; st.munchOn = false;
+    st.action = 'eat'; st.actionT = 3; st.munchT = 0; st.munchOn = false; st.rot = 0;
     if (!st.onGround) st.vy = Math.max(st.vy, 200);
     schedule(rand(45, 90));
   }
 
   schedule(rand(12, 25));
   // handy for testing: kyosaOgata.spawn('anko')
-  window.kyosaOgata = { spawn: (type) => { removeSnack(false); spawn(type); }, state: st };
+  window.kyosaOgata = { spawn: (type) => { removeSnack(false); spawn(type); }, roll: () => { if (!st.action && st.onGround) startRoll(); }, state: st };
 })();
