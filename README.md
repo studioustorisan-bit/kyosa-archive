@@ -78,7 +78,12 @@ food photos skipped, uncertain ones marked ⚠️要確認.
 
 ## The bouncing Ogata
 
-`assets/ogata.js` + `img/ogata/*.png`. Ogata hops around the title. Every so often a shiitake
-pops up somewhere on screen: drag it onto him and he munches for 3 s, then stays sad for 30 s.
-Tapping him makes him jump. It pauses when the title is scrolled off screen and stays still for
-people who turn on "reduce motion". To swap the faces, replace the PNGs (same size, transparent).
+`assets/ogata.js` + `img/ogata/*.png`. Ogata hops around the title.
+
+* Tap him: he jumps. Tap 5 times quickly: he gets mad for 5 seconds.
+* Every so often a snack pops up somewhere on screen. Drag it onto him and he munches for 3 s:
+  * しいたけ → sad for 30 s
+  * あんこう鍋 → happy for 30 s (with floating ♪)
+
+It pauses when the title is scrolled off screen and stays still for people who turn on
+"reduce motion". To swap the faces, replace the PNGs (same size, transparent).

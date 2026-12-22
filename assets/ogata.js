@@ -1,4 +1,9 @@
-/* Bouncing Ogata in the title area + shiitake feeding. Purely decorative. */
+/* Bouncing Ogata in the title area + snack feeding. Purely decorative.
+ *  - tap him: hop. Tap 5 times quickly: mad for 5 s.
+ *  - a snack pops up now and then. Drag it onto him:
+ *      shiitake → munch 3 s → sad 30 s
+ *      anko nabe (anglerfish hotpot) → munch 3 s → happy 30 s
+ */
 (() => {
   'use strict';
   const stage = document.getElementById('stage');
@@ -6,24 +11,31 @@
   const shadow = document.getElementById('ogataShadow');
   if (!stage || !og || !shadow) return;
   const img = og.querySelector('img');
-  const FACES = { default: 'img/ogata/default.png', munch: 'img/ogata/munch.png', sad: 'img/ogata/sad.png' };
-  Object.values(FACES).forEach((src) => { const i = new Image(); i.src = src; });
+  const FACES = {};
+  ['default', 'munch', 'sad', 'happy', 'mad'].forEach((f) => { FACES[f] = `img/ogata/${f}.png`; new Image().src = FACES[f]; });
+  const SNACKS = {
+    shiitake: { src: 'img/ogata/shiitake.png', shadow: 'img/ogata/shiitake-shadow.png', alt: 'しいたけ', mood: 'sad', weight: 0.6 },
+    anko: { src: 'img/ogata/anko.png', shadow: 'img/ogata/anko-shadow.png', alt: 'あんこう鍋', mood: 'happy', weight: 0.4 },
+  };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const MOOD_FACE = { normal: 'default', sad: 'sad', happy: 'happy' };
 
   let face = 'default';
   function setFace(f) { if (f !== face) { face = f; img.src = FACES[f]; } }
 
-  // ---------- physics state (stage coordinates, y = bottom of the chin) ----------
+  // ---------- state (stage coordinates, y = bottom of the chin) ----------
   const G = 2200;
   const st = {
     x: 0, y: 0, vx: 0, vy: 0,
     s: 0, sv: 0,              // squash spring (positive = squashed, negative = stretched)
     onGround: true, groundT: 0,
-    mode: 'normal',           // normal | eat | sad
-    eatT: 0, munchT: 0, sadUntil: 0,
-    dragging: false,
+    mood: 'normal', moodUntil: 0,   // normal | sad | happy
+    action: null, actionT: 0,       // null | eat | mad
+    munchT: 0, munchOn: false, food: null,
+    taps: 0, lastTap: 0,
+    dragging: false, noteT: 1,
   };
   let W = 0, H = 0, size = 0, h = 0, groundY = 0, maxRise = 0;
   function measure() {
@@ -41,40 +53,57 @@
     const v = Math.sqrt(2 * G * maxRise * clamp(power, 0.1, 1));
     st.vy = -v; st.onGround = false; st.sv -= 4.5;
   }
+  function currentFace() {
+    if (st.action === 'eat') return st.munchOn ? 'munch' : 'default';
+    if (st.action === 'mad') return 'mad';
+    return MOOD_FACE[st.mood];
+  }
+  function setMood(m, ms = 30000) { st.mood = m; st.moodUntil = performance.now() + ms; }
+
+  // movement personality per state
+  function style() {
+    if (st.action === 'mad') return { power: () => rand(0.12, 0.25), pause: () => rand(0.02, 0.06), speed: 2.2, tilt: 1.6 };
+    if (st.mood === 'sad') return { power: () => rand(0.12, 0.3), pause: () => rand(0.5, 0.9), speed: 0.35, tilt: 0.4 };
+    if (st.mood === 'happy') return { power: () => rand(0.75, 1), pause: () => rand(0.04, 0.12), speed: 1.4, tilt: 1.5 };
+    return { power: () => (Math.random() < 0.15 ? 1 : rand(0.35, 0.8)), pause: () => rand(0.08, 0.22), speed: 1, tilt: 1 };
+  }
 
   function step(dt, now) {
-    // spring for squash & stretch
+    // squash & stretch spring
     st.sv += (-650 * st.s - 16 * st.sv) * dt;
     st.s = clamp(st.s + st.sv * dt, -0.3, 0.38);
 
-    if (st.mode === 'eat') {
-      st.eatT -= dt; st.munchT -= dt;
-      if (st.munchT <= 0) {
-        st.munchT = 0.2;
-        const next = face === 'munch' ? 'default' : 'munch';
-        setFace(next);
-        if (next === 'munch') st.sv += 3.2;
-      }
-      if (st.eatT <= 0) { st.mode = 'sad'; st.sadUntil = now + 30000; setFace('sad'); st.groundT = 0.6; }
-    } else if (st.mode === 'sad' && now > st.sadUntil) {
-      st.mode = 'normal'; setFace('default'); jump(1);
+    // timers
+    if (st.action === 'eat') {
+      st.actionT -= dt; st.munchT -= dt;
+      if (st.munchT <= 0) { st.munchT = 0.2; st.munchOn = !st.munchOn; if (st.munchOn) st.sv += 3.2; }
+      if (st.actionT <= 0) { st.action = null; setMood(SNACKS[st.food].mood); st.groundT = 0.4; }
+    } else if (st.action === 'mad') {
+      st.actionT -= dt;
+      if (st.actionT <= 0) st.action = null;
     }
+    if (st.mood !== 'normal' && now > st.moodUntil && st.action !== 'eat') { st.mood = 'normal'; if (!reduced && st.onGround) jump(1); }
+    if (st.mood === 'happy' && st.action !== 'eat') {
+      st.noteT -= dt;
+      if (st.noteT <= 0) { st.noteT = rand(0.5, 0.9); note(); }
+    }
+    setFace(currentFace());
     if (reduced) return;
 
-    const sad = st.mode === 'sad';
+    const sty = style();
     if (st.onGround) {
       st.y = groundY;
-      if (st.mode !== 'eat') {
+      if (st.action !== 'eat') {
         st.groundT -= dt;
         if (st.groundT <= 0) {
           if (Math.random() < 0.12) st.vx = -st.vx;           // change of heart
-          jump(sad ? rand(0.12, 0.3) : Math.random() < 0.15 ? 1 : rand(0.35, 0.8));
+          jump(sty.power());
         }
       }
     } else {
       st.vy += G * dt;
       st.y += st.vy * dt;
-      const speed = sad ? 0.35 : st.dragging ? 0.4 : 1;
+      const speed = st.action === 'eat' ? 0 : sty.speed * (st.dragging ? 0.4 : 1);
       st.x += st.vx * speed * dt;
       if (st.x < 0) { st.x = 0; st.vx = Math.abs(st.vx); }
       if (st.x > W - size) { st.x = W - size; st.vx = -Math.abs(st.vx); }
@@ -82,7 +111,7 @@
         st.y = groundY; st.onGround = true;
         st.sv += clamp(st.vy, 0, 1400) * 0.011;               // landing squash
         st.vy = 0;
-        st.groundT = sad ? rand(0.5, 0.9) : rand(0.08, 0.22);
+        st.groundT = sty.pause();
       }
     }
   }
@@ -92,13 +121,26 @@
     const stretch = st.onGround ? 0 : clamp(Math.abs(st.vy) * 0.00022, 0, 0.12);
     const sy = (1 - st.s) * (1 + stretch);
     const sx = (1 + st.s * 0.8) * (1 - stretch * 0.6);
-    const tilt = st.onGround ? 0 : clamp(st.vx * 0.06, -8, 8) * (st.mode === 'sad' ? 0.4 : 1);
-    og.style.transform = `translate3d(${st.x.toFixed(1)}px, ${(st.y - h).toFixed(1)}px, 0)`;
+    let tilt = st.onGround ? 0 : clamp(st.vx * 0.06, -8, 8) * (reduced ? 1 : style().tilt);
+    let shake = 0;
+    if (st.action === 'mad') { shake = rand(-2.5, 2.5); tilt += rand(-4, 4); }
+    og.style.transform = `translate3d(${(st.x + shake).toFixed(1)}px, ${(st.y - h).toFixed(1)}px, 0)`;
     img.style.transform = `rotate(${tilt.toFixed(2)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
     const k = clamp(1 - air / (maxRise * 1.6), 0.35, 1);
     const sh = shadow.offsetHeight || size * 0.22;
     shadow.style.transform = `translate3d(${st.x.toFixed(1)}px, ${(groundY - sh / 2).toFixed(1)}px, 0) scale(${(k * (1 + st.s * 0.5)).toFixed(3)}, ${k.toFixed(3)})`;
     shadow.style.opacity = (0.35 + 0.65 * k).toFixed(2);
+  }
+
+  // little ♪ that float up while he is happy
+  function note() {
+    const n = document.createElement('span');
+    n.className = 'og-note';
+    n.textContent = Math.random() < 0.5 ? '♪' : '♡';
+    n.style.transform = `translate3d(${(st.x + size * rand(0.1, 0.8)).toFixed(0)}px, ${(st.y - h).toFixed(0)}px, 0)`;
+    n.style.setProperty('--dx', `${rand(-18, 18).toFixed(0)}px`);
+    stage.appendChild(n);
+    setTimeout(() => n.remove(), 1300);
   }
 
   // ---------- loop, only while the header is on screen ----------
@@ -118,43 +160,54 @@
   draw();
   start();
 
-  // tap Ogata → big hop
+  // tap → hop; 5 quick taps → mad for 5 s
   og.addEventListener('click', () => {
-    if (st.mode === 'eat') return;
+    if (st.action) return;
+    const now = performance.now();
+    st.taps = now - st.lastTap < 1500 ? st.taps + 1 : 1;
+    st.lastTap = now;
+    if (st.taps >= 5) {
+      st.taps = 0; st.action = 'mad'; st.actionT = 5; st.sv += 5;
+      setFace('mad');
+      return;
+    }
     if (reduced) { st.sv += 4; return; }
     if (st.onGround) jump(1); else st.vy = Math.min(st.vy, -300);
   });
 
-  // ---------- shiitake ----------
-  let shroom = null, lifeTimer = 0, spawnTimer = 0;
+  // ---------- snacks ----------
+  let snack = null, lifeTimer = 0, spawnTimer = 0;
   function schedule(sec) { clearTimeout(spawnTimer); spawnTimer = setTimeout(trySpawn, sec * 1000); }
   function canSpawn() {
-    return !shroom && !document.hidden && ratio >= 0.4 && st.mode !== 'eat' && !document.querySelector('dialog[open]');
+    return !snack && !document.hidden && ratio >= 0.4 && st.action !== 'eat' && !document.querySelector('dialog[open]');
   }
   function trySpawn() { canSpawn() ? spawn() : schedule(6); }
-  // Outer box is moved only with a GPU transform (no left/top, no CSS filter):
+  // The outer box moves only with a GPU transform (no left/top, no CSS filter):
   // iPhone Safari leaves smeared trails when a filtered element is repositioned.
-  function place(el, x, y) { el._x = x; el._y = y; el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`; }
-  function spawn() {
-    if (shroom) return;
+  function place(el, x, y) { el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`; }
+  function spawn(type) {
+    if (snack) return;
+    if (!SNACKS[type]) type = Math.random() < SNACKS.anko.weight ? 'anko' : 'shiitake';
+    const def = SNACKS[type];
     const el = document.createElement('div');
-    el.className = 'shiitake';
+    el.className = `snack ${type}`;
+    el.dataset.type = type;
     el.title = '尾形にあげる？（ドラッグ）';
-    el.innerHTML = '<div class="sh-anim"><img class="sh-shadow" src="img/ogata/shiitake-shadow.png" alt="" draggable="false"><img class="sh-body" src="img/ogata/shiitake.png" alt="しいたけ" draggable="false"></div>';
+    el.innerHTML = `<div class="sn-anim"><img class="sn-shadow" src="${def.shadow}" alt="" draggable="false"><img class="sn-body" src="${def.src}" alt="${def.alt}" draggable="false"></div>`;
     const vw = document.documentElement.clientWidth, vh = innerHeight;
-    place(el, scrollX + rand(12, vw - 70), scrollY + rand(Math.min(80, vh * 0.15), vh - 90));
+    place(el, scrollX + rand(12, vw - 100), scrollY + rand(Math.min(80, vh * 0.15), vh - 90));
     document.body.appendChild(el);
-    shroom = el;
+    snack = el;
     armLife(25);
     makeDraggable(el);
   }
   function armLife(sec) {
     clearTimeout(lifeTimer);
-    lifeTimer = setTimeout(() => removeShroom(true), sec * 1000);
+    lifeTimer = setTimeout(() => removeSnack(true), sec * 1000);
   }
-  function removeShroom(animated) {
-    const el = shroom; if (!el) return;
-    shroom = null; clearTimeout(lifeTimer);
+  function removeSnack(animated) {
+    const el = snack; if (!el) return;
+    snack = null; clearTimeout(lifeTimer);
     if (animated) { el.classList.add('bye'); setTimeout(() => el.remove(), 450); } else el.remove();
     schedule(rand(30, 80));
   }
@@ -178,28 +231,27 @@
       el.classList.remove('dragging');
       const s = el.getBoundingClientRect(), o = og.getBoundingClientRect();
       const cx = s.left + s.width / 2, cy = s.top + s.height / 2, pad = 16;
-      if (st.mode !== 'eat' && cx > o.left - pad && cx < o.right + pad && cy > o.top - pad && cy < o.bottom + pad) feed(el, o);
+      if (st.action !== 'eat' && cx > o.left - pad && cx < o.right + pad && cy > o.top - pad && cy < o.bottom + pad) feed(el, o);
       else armLife(15);
     };
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
   }
   function feed(el, o) {
-    shroom = null; clearTimeout(lifeTimer);
-    // gulp: fly into the mouth
+    snack = null; clearTimeout(lifeTimer);
     el.classList.add('gulp');
     el.style.transition = 'transform .2s ease-in, opacity .2s';
     place(el, o.left + o.width / 2 - el.offsetWidth / 2 + scrollX, o.top + o.height * 0.62 - el.offsetHeight / 2 + scrollY);
     el.style.opacity = '0';
     setTimeout(() => el.remove(), 260);
-    // start munching where he is
-    st.mode = 'eat'; st.eatT = 3; st.munchT = 0;
-    if (!reduced) { st.vx = Math.abs(st.vx) * (st.x < W / 2 ? 1 : -1); }
-    if (!st.onGround) { st.vy = Math.max(st.vy, 200); }
+    // munch where he is (a snack calms him down if he was mad)
+    st.food = el.dataset.type;
+    st.action = 'eat'; st.actionT = 3; st.munchT = 0; st.munchOn = false;
+    if (!st.onGround) st.vy = Math.max(st.vy, 200);
     schedule(rand(45, 90));
   }
 
   schedule(rand(12, 25));
-  // handy for testing: kyosaOgata.spawn()
-  window.kyosaOgata = { spawn: () => { removeShroom(false); spawn(); }, state: st };
+  // handy for testing: kyosaOgata.spawn('anko')
+  window.kyosaOgata = { spawn: (type) => { removeSnack(false); spawn(type); }, state: st };
 })();
