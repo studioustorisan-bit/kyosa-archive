@@ -155,13 +155,19 @@
     base.forEach((p) => p.tags.forEach((t) => counts.set(t, (counts.get(t) || 0) + 1)));
     const groups = new Map(S.meta.categories.map((c) => [c.name, []]));
     groups.set('その他', []);
-    [...counts.keys()].forEach((t) => groups.get(catOf(t)).push(t));
+    let rare = 0;
+    [...counts.keys()].forEach((t) => {
+      const c = catOf(t);
+      // one-off keywords (足ツボ, オカリナ…) stay searchable but don't flood the list
+      if (c === 'その他' && counts.get(t) < 2 && !S.tags.has(t)) { rare++; return; }
+      groups.get(c).push(t);
+    });
     const order = new Map();
     S.meta.categories.forEach((c) => c.tags.forEach((t, i) => order.set(t, i)));
     $('#tagGroups').innerHTML = [...groups].filter(([, ts]) => ts.length).map(([name, ts]) => {
       ts.sort((a, b) => (order.has(a) && order.has(b) ? order.get(a) - order.get(b) : counts.get(b) - counts.get(a) || a.localeCompare(b, 'ja')));
       return `<div class="tag-group"><h3>${esc(name)}</h3><div class="chips">${ts.map((t) => `<button type="button" class="chip${S.tags.has(t) ? ' on' : ''}${name === 'キャラクター' ? ' char' : ''}" data-tag="${esc(t)}">${esc(t)}<span class="n">${counts.get(t)}</span></button>`).join('')}</div></div>`;
-    }).join('');
+    }).join('') + (rare ? `<p class="tiny">ほかに ${rare} 個のキーワードがあります。上の検索欄に覚えている言葉（例：足ツボ、オカリナ）を入れると見つかります。</p>` : '');
   }
 
   // ---------- viewer ----------
@@ -449,7 +455,7 @@
     S.posts.forEach((p) => p.tags.forEach((t) => counts.set(t, (counts.get(t) || 0) + 1)));
     const groups = S.meta.categories.map((c) => [c.name, c.tags.slice()]);
     const known = new Set(groups.flatMap(([, ts]) => ts));
-    const extra = [...counts].filter(([t, n]) => !known.has(t) && n >= 2).sort((a, b) => b[1] - a[1]).map(([t]) => t);
+    const extra = [...counts].filter(([t, n]) => !known.has(t) && n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([t]) => t);
     if (extra.length) groups.push(['その他（よく使う）', extra]);
     $('#edQuick').innerHTML = groups.map(([name, ts]) => `<h4>${esc(name)}</h4><div class="chips">${ts.map((t) => `<button type="button" class="chip${ed.tags.includes(t) ? ' on' : ''}" data-qt="${esc(t)}">${esc(t)}</button>`).join('')}</div>`).join('');
   }
