@@ -70570,7 +70570,7 @@
    ],
    "confidence": "check",
    "note": "右のキャラ要確認",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1582742859283038209",
@@ -70600,7 +70600,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1582532007313432576",
@@ -70949,7 +70949,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1580036405782540288",
