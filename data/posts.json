@@ -55912,7 +55912,7 @@
    ],
    "confidence": "check",
    "note": "担がれている人物要確認",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1677352162442240001",
@@ -56179,7 +56179,7 @@
    ],
    "confidence": "check",
    "note": "メガネの人物要確認",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1675818352131072008",
@@ -56248,7 +56248,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1675499823225774080",
@@ -56276,7 +56276,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1675489929504391170",
