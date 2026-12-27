@@ -67714,7 +67714,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1605917569856176129",
@@ -67935,7 +67935,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1603559541949566977",
@@ -68800,7 +68800,7 @@
    ],
    "confidence": "check",
    "note": "キャラ要確認",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1597088788358262784",
@@ -69022,7 +69022,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1593479586561593344",
