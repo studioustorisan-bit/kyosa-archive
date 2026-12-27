@@ -48405,7 +48405,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1730188761303286123",
@@ -50359,7 +50359,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1712105386462081040",
@@ -50808,7 +50808,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1708047971315789946",
@@ -51911,7 +51911,7 @@
    ],
    "confidence": "check",
    "note": "隣の人物要確認",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1697947531337249094",
