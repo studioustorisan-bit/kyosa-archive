@@ -48437,7 +48437,7 @@
    ],
    "confidence": "sure",
    "note": "735の修正版",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1730187853324591568",
@@ -50393,7 +50393,7 @@
    ],
    "confidence": "check",
    "note": "女の子の人物要確認",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1712012534121959492",
@@ -51521,7 +51521,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1700812066792292835",
