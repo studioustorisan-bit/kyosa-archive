@@ -49352,7 +49352,7 @@
    ],
    "confidence": "check",
    "note": "ゲームキャラのラクガキ",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1719388582920810701",
@@ -49390,7 +49390,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1719332013306687936",
@@ -49858,7 +49858,7 @@
    ],
    "confidence": "check",
    "note": "人物要確認",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1715318460832792874",
@@ -51180,7 +51180,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1702951632978530341",
