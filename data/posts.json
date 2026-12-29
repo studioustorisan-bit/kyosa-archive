@@ -40645,7 +40645,7 @@
    ],
    "confidence": "sure",
    "note": "茶髪の人物＝ヴァシリ（993のペリメニから確定）",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1790030151847121342",
@@ -40678,7 +40678,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1790028854288920596",
@@ -40792,7 +40792,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1790023858281468038",
@@ -43027,7 +43027,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789160607113187666",
