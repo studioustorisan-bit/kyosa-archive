@@ -59231,7 +59231,7 @@
    ],
    "confidence": "check",
    "note": "ねこ化キャラ要確認",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1657288293783080960",
@@ -59387,7 +59387,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1657262683786473474",
@@ -59422,7 +59422,7 @@
    ],
    "confidence": "check",
    "note": "人物要確認（フレディ中尉＝鶴見？）",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1657249224982171648",
@@ -60920,7 +60920,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1655735495341797377",
