@@ -41204,7 +41204,7 @@
    ],
    "confidence": "check",
    "note": "帽子の人物要確認（杉元？）",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789845777692406269",
@@ -41304,7 +41304,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789818887535472723",
@@ -41750,7 +41750,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789489168252596471",
@@ -42403,7 +42403,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789211168579735780",
