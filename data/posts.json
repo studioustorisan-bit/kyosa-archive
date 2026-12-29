@@ -40419,7 +40419,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1790048974319018283",
@@ -41841,7 +41841,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789484642585981319",
@@ -42031,7 +42031,7 @@
    ],
    "confidence": "check",
    "note": "フードの人物要確認",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789470675176239525",
@@ -42869,7 +42869,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789170137998020943",
