@@ -41270,7 +41270,7 @@
    ],
    "confidence": "check",
    "note": "バンダナの人物要確認",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789841691890929712",
@@ -41521,7 +41521,7 @@
    ],
    "confidence": "check",
    "note": "帽子の人物要確認（杉元？）",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789503644657963357",
@@ -41555,7 +41555,7 @@
    ],
    "confidence": "check",
    "note": "帽子の人物要確認（杉元？）",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789501074812162488",
@@ -42121,7 +42121,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789323993742512260",
