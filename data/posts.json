@@ -40136,7 +40136,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1790200341184889041",
@@ -40358,7 +40358,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1790060361313374300",
@@ -40389,7 +40389,7 @@
    ],
    "confidence": "check",
    "note": "左の人物要確認",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1790050760350138569",
@@ -40514,7 +40514,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1790040962443473401",
@@ -43059,7 +43059,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789158918712934532",
