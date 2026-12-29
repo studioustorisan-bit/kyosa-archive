@@ -41071,7 +41071,7 @@
    ],
    "confidence": "sure",
    "note": "帽子の人物は勇作（ふふふ）",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789854306272772247",
@@ -41103,7 +41103,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789852473974296756",
@@ -41138,7 +41138,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789850191287202111",
@@ -41652,7 +41652,7 @@
    ],
    "confidence": "sure",
    "note": "左の人物は頬のほくろから宇佐美と推定",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789494079694557600",
@@ -42993,7 +42993,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789162591409025258",
