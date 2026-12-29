@@ -40923,7 +40923,7 @@
    ],
    "confidence": "check",
    "note": "人物要確認（アメリカ人キャラ）",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1790017250730152091",
@@ -41810,7 +41810,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789486205903810885",
@@ -41904,7 +41904,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789480652079014102",
