@@ -42154,7 +42154,7 @@
    ],
    "confidence": "check",
    "note": "人タワーの人物要確認",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789318995604287961",
@@ -42187,7 +42187,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789232102678159800",
@@ -42721,7 +42721,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789178906681217259",
