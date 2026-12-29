@@ -36629,7 +36629,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1808774817728115114",
@@ -58793,7 +58793,7 @@
    ],
    "confidence": "check",
    "note": "人物要確認（額に＃の傷の人物・少年）",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1658079016119857152",
