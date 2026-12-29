@@ -40612,7 +40612,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1790031352168849890",
@@ -40983,7 +40983,7 @@
    ],
    "confidence": "check",
    "note": "人物要確認（茶髪・傷・手袋）",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789967351724605756",
@@ -41235,7 +41235,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789843964842988026",
@@ -42962,7 +42962,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1789165984663982410",
