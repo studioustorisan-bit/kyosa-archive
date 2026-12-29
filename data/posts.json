@@ -58763,7 +58763,7 @@
    ],
    "confidence": "check",
    "note": "人物要確認",
-   "hidden": true
+   "hidden": false
   },
   {
    "id": "1658083932091588615",
@@ -58825,7 +58825,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": true
+   "hidden": false
   },
   {
    "id": "1658017677141753857",
@@ -59451,7 +59451,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": true
+   "hidden": false
   },
   {
    "id": "1657245265131368448",
