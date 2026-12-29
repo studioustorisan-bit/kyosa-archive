@@ -39111,7 +39111,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1790996789329539236",
@@ -39143,7 +39143,7 @@
    ],
    "confidence": "check",
    "note": "一家の人物要確認（鯉登家？）",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1790993119435256042",
@@ -39177,7 +39177,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1790989635751145553",
@@ -39213,7 +39213,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1790800864434864212",
@@ -39249,7 +39249,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1790794077166051703",
@@ -39287,7 +39287,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1790792046896365738",
