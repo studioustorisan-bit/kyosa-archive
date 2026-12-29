@@ -38842,7 +38842,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1791133950653640710",
@@ -38913,7 +38913,7 @@
    ],
    "confidence": "check",
    "note": "左の人物要確認（門倉？）",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1791120034556961099",
@@ -38946,7 +38946,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1791114867472293898",
@@ -39012,7 +39012,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1791107025658855460",
@@ -39044,7 +39044,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1791005433148407819",
@@ -39080,7 +39080,7 @@
    ],
    "confidence": "check",
    "note": "白髪の人物要確認（土方？）",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1791002345142460625",
