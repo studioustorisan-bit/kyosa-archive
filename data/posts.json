@@ -56724,7 +56724,7 @@
    ],
    "confidence": "sure",
    "note": "513の塗り直し版",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1673220817617047554",
@@ -56754,7 +56754,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1673202962766893056",
@@ -57898,7 +57898,7 @@
    ],
    "confidence": "check",
    "note": "人物要確認",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1664185948169728002",
