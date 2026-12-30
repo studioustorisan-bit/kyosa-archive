@@ -70,7 +70,10 @@ img { max-width: 100%; display: block; }
 }
 .snack.anko, .snack.sushi { width: 86px; }
 .snack.riceball { width: 56px; }
-.snack.tattoo { width: 78px; }
+.snack.tattoo, .snack.otter { width: 78px; }
+.snack.brain, .snack.fish { width: 90px; }
+.snack.hat { width: 70px; }
+.snack.hoshigaki { width: 50px; }
 .snack.wear .sn-anim { animation: none; transform: scale(.8); transition: transform .25s; }
 .snack img { width: 100%; height: auto; display: block; pointer-events: none; }
 .sn-anim { position: relative; transform-origin: 50% 80%; animation: snack-pop .45s cubic-bezier(.3,1.6,.5,1) both, snack-wobble 1.8s ease-in-out .45s infinite; }

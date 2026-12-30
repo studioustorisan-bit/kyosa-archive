@@ -89,6 +89,10 @@ food photos skipped, uncertain ones marked ⚠️要確認.
   * おにぎり → sleepy for 30 s
   * お寿司 → cat for 30 s
   * 刺青人皮 → no munching, he wears it → smug for 30 s
+  * 脳みそ → brain freeze for 30 s
+  * 干し柿 → meh for 30 s
+  * カワウソ鍋 → hot (blushing, sweaty) for 30 s
+  * チョウザメ / 軍帽 → no munching, he wears it → fish-Ogata / hat-Ogata for 30 s
 
 It pauses when the title is scrolled off screen and stays still for people who turn on
 "reduce motion". To swap the faces, replace the PNGs (same size, transparent).

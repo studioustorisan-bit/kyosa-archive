@@ -17,13 +17,18 @@
   if (!stage || !og || !shadow) return;
   const img = og.querySelector('img');
   const FACES = {};
-  ['default', 'munch', 'sad', 'happy', 'mad', 'sleepy', 'cat', 'smug'].forEach((f) => { FACES[f] = `img/ogata/${f}.png`; new Image().src = FACES[f]; });
+  ['default', 'munch', 'sad', 'happy', 'mad', 'sleepy', 'cat', 'smug', 'brainfreeze', 'meh', 'hot', 'fishogata', 'hatogata'].forEach((f) => { FACES[f] = `img/ogata/${f}.png`; new Image().src = FACES[f]; });
   const SNACKS = {
     shiitake: { src: 'img/ogata/shiitake.png', shadow: 'img/ogata/shiitake-shadow.png', alt: 'しいたけ', mood: 'sad', weight: 1 },
     anko: { src: 'img/ogata/anko.png', shadow: 'img/ogata/anko-shadow.png', alt: 'あんこう鍋', mood: 'happy', weight: 1 },
     riceball: { src: 'img/ogata/riceball.png', shadow: 'img/ogata/riceball-shadow.png', alt: 'おにぎり', mood: 'sleepy', weight: 1 },
     sushi: { src: 'img/ogata/sushi.png', shadow: 'img/ogata/sushi-shadow.png', alt: 'お寿司', mood: 'cat', weight: 1 },
     tattoo: { src: 'img/ogata/tattoo.png', shadow: 'img/ogata/tattoo-shadow.png', alt: '刺青人皮', mood: 'smug', weight: 1, wear: true },
+    brain: { src: 'img/ogata/brain.png', shadow: 'img/ogata/brain-shadow.png', alt: '脳みそ', mood: 'brainfreeze', weight: 1 },
+    hoshigaki: { src: 'img/ogata/hoshigaki.png', shadow: 'img/ogata/hoshigaki-shadow.png', alt: '干し柿', mood: 'meh', weight: 1 },
+    otter: { src: 'img/ogata/otter.png', shadow: 'img/ogata/otter-shadow.png', alt: 'カワウソ鍋', mood: 'hot', weight: 1 },
+    fish: { src: 'img/ogata/fish.png', shadow: 'img/ogata/fish-shadow.png', alt: 'チョウザメ', mood: 'fishogata', weight: 1, wear: true },
+    hat: { src: 'img/ogata/hat.png', shadow: 'img/ogata/hat-shadow.png', alt: '軍帽', mood: 'hatogata', weight: 1, wear: true },
   };
   function pickSnack() {
     const ks = Object.keys(SNACKS), tot = ks.reduce((a, k) => a + SNACKS[k].weight, 0);
@@ -34,10 +39,17 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const MOOD_FACE = { normal: 'default', sad: 'sad', happy: 'happy', sleepy: 'sleepy', cat: 'cat', smug: 'smug' };
+  const MOOD_FACE = { normal: 'default', sad: 'sad', happy: 'happy', sleepy: 'sleepy', cat: 'cat', smug: 'smug', brainfreeze: 'brainfreeze', meh: 'meh', hot: 'hot', fishogata: 'fishogata', hatogata: 'hatogata' };
 
   let face = 'default';
-  function setFace(f) { if (f !== face) { face = f; img.src = FACES[f]; } }
+  const WIDE = { fishogata: [274, 9] };
+  function setFace(f) {
+    if (f === face) return;
+    face = f; img.src = FACES[f];
+    const w = WIDE[f];
+    img.style.width = w ? `${(w[0] / 256 * 100).toFixed(2)}%` : '';
+    img.style.left = w ? `${(-w[1] / 256 * 100).toFixed(2)}%` : '';
+  }
 
   // ---------- state (stage coordinates, y = bottom of the chin) ----------
   const G = 2200;
@@ -83,6 +95,9 @@
     if (st.mood === 'sleepy') return { power: () => rand(0.06, 0.16), pause: () => rand(1.2, 2.4), speed: 0.25, tilt: 0.3 };
     if (st.mood === 'cat') return { power: () => (Math.random() < 0.2 ? 1 : rand(0.15, 0.35)), pause: () => rand(0.03, 0.12), speed: 1.9, tilt: 1.8 };
     if (st.mood === 'smug') return { power: () => rand(0.4, 0.55), pause: () => rand(0.3, 0.5), speed: 0.7, tilt: 0.5 };
+    if (st.mood === 'brainfreeze') return { power: () => rand(0.05, 0.12), pause: () => rand(0.8, 1.6), speed: 0.15, tilt: 0.2 };
+    if (st.mood === 'meh') return { power: () => rand(0.15, 0.3), pause: () => rand(0.6, 1), speed: 0.5, tilt: 0.3 };
+    if (st.mood === 'hot') return { power: () => rand(0.3, 0.6), pause: () => rand(0.05, 0.15), speed: 1.6, tilt: 1.2 };
     if (st.mood === 'happy') return { power: () => rand(0.75, 1), pause: () => rand(0.04, 0.12), speed: 1.4, tilt: 1.5 };
     return { power: () => (Math.random() < 0.15 ? 1 : rand(0.35, 0.8)), pause: () => rand(0.08, 0.22), speed: 1, tilt: 1 };
   }
