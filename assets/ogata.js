@@ -5,6 +5,9 @@
  *    (dragging near the top/bottom edge scrolls the page):
  *      shiitake → munch 3 s → sad 30 s
  *      anko nabe (anglerfish hotpot) → munch 3 s → happy 30 s
+ *      riceball → munch 3 s → sleepy 30 s
+ *      sushi → munch 3 s → cat 30 s
+ *      tattoo (the skin) → no munching, he puts it on → smug 30 s
  */
 (() => {
   'use strict';
@@ -14,15 +17,24 @@
   if (!stage || !og || !shadow) return;
   const img = og.querySelector('img');
   const FACES = {};
-  ['default', 'munch', 'sad', 'happy', 'mad'].forEach((f) => { FACES[f] = `img/ogata/${f}.png`; new Image().src = FACES[f]; });
+  ['default', 'munch', 'sad', 'happy', 'mad', 'sleepy', 'cat', 'smug'].forEach((f) => { FACES[f] = `img/ogata/${f}.png`; new Image().src = FACES[f]; });
   const SNACKS = {
     shiitake: { src: 'img/ogata/shiitake.png', shadow: 'img/ogata/shiitake-shadow.png', alt: 'しいたけ', mood: 'sad', weight: 0.6 },
     anko: { src: 'img/ogata/anko.png', shadow: 'img/ogata/anko-shadow.png', alt: 'あんこう鍋', mood: 'happy', weight: 0.4 },
+    riceball: { src: 'img/ogata/riceball.png', shadow: 'img/ogata/riceball-shadow.png', alt: 'おにぎり', mood: 'sleepy', weight: 0.35 },
+    sushi: { src: 'img/ogata/sushi.png', shadow: 'img/ogata/sushi-shadow.png', alt: 'お寿司', mood: 'cat', weight: 0.3 },
+    tattoo: { src: 'img/ogata/tattoo.png', shadow: 'img/ogata/tattoo-shadow.png', alt: '刺青人皮', mood: 'smug', weight: 0.25, wear: true },
   };
+  function pickSnack() {
+    const ks = Object.keys(SNACKS), tot = ks.reduce((a, k) => a + SNACKS[k].weight, 0);
+    let r = Math.random() * tot;
+    for (const k of ks) { r -= SNACKS[k].weight; if (r <= 0) return k; }
+    return ks[0];
+  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const MOOD_FACE = { normal: 'default', sad: 'sad', happy: 'happy' };
+  const MOOD_FACE = { normal: 'default', sad: 'sad', happy: 'happy', sleepy: 'sleepy', cat: 'cat', smug: 'smug' };
 
   let face = 'default';
   function setFace(f) { if (f !== face) { face = f; img.src = FACES[f]; } }
@@ -33,7 +45,7 @@
     x: 0, y: 0, vx: 0, vy: 0,
     s: 0, sv: 0,              // squash spring (positive = squashed, negative = stretched)
     onGround: true, groundT: 0,
-    mood: 'normal', moodUntil: 0,   // normal | sad | happy
+    mood: 'normal', moodUntil: 0,   // normal | sad | happy | sleepy | cat | smug
     action: null, actionT: 0,       // null | eat | mad
     munchT: 0, munchOn: false, food: null,
     taps: 0, lastTap: 0,
@@ -68,6 +80,9 @@
   function style() {
     if (st.action === 'mad') return { power: () => rand(0.12, 0.25), pause: () => rand(0.02, 0.06), speed: 2.2, tilt: 1.6 };
     if (st.mood === 'sad') return { power: () => rand(0.12, 0.3), pause: () => rand(0.5, 0.9), speed: 0.35, tilt: 0.4 };
+    if (st.mood === 'sleepy') return { power: () => rand(0.06, 0.16), pause: () => rand(1.2, 2.4), speed: 0.25, tilt: 0.3 };
+    if (st.mood === 'cat') return { power: () => (Math.random() < 0.2 ? 1 : rand(0.15, 0.35)), pause: () => rand(0.03, 0.12), speed: 1.9, tilt: 1.8 };
+    if (st.mood === 'smug') return { power: () => rand(0.4, 0.55), pause: () => rand(0.3, 0.5), speed: 0.7, tilt: 0.5 };
     if (st.mood === 'happy') return { power: () => rand(0.75, 1), pause: () => rand(0.04, 0.12), speed: 1.4, tilt: 1.5 };
     return { power: () => (Math.random() < 0.15 ? 1 : rand(0.35, 0.8)), pause: () => rand(0.08, 0.22), speed: 1, tilt: 1 };
   }
@@ -97,7 +112,7 @@
       if (st.action !== 'eat') {
         st.groundT -= dt;
         if (st.groundT <= 0) {
-          if (Math.random() < 0.12) st.vx = -st.vx;           // change of heart
+          if (Math.random() < (st.mood === 'cat' ? 0.35 : 0.12)) st.vx = -st.vx;   // change of heart (cats: often)
           if (!st.action && now > st.nextRoll && Math.random() < 0.08) startRoll();
           else jump(sty.power());
         }
@@ -132,7 +147,7 @@
     st.sv += 2.5;
   }
   function roll(dt, now) {
-    const w = ROLL_SPEED * (st.mood === 'sad' ? 0.6 : 1) * dt;
+    const w = ROLL_SPEED * (st.mood === 'sad' || st.mood === 'sleepy' ? 0.6 : 1) * dt;
     const r = size * 0.45;
     st.rot += st.rollDir * w;
     st.rollLeft -= w;
@@ -213,7 +228,7 @@
   function place(el, x, y) { el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`; }
   function spawn(type) {
     if (snack) return;
-    if (!SNACKS[type]) type = Math.random() < SNACKS.anko.weight ? 'anko' : 'shiitake';
+    if (!SNACKS[type]) type = pickSnack();
     const def = SNACKS[type];
     const el = document.createElement('div');
     el.className = `snack ${type}`;
@@ -279,13 +294,26 @@
   }
   function feed(el, o) {
     snack = null; clearTimeout(lifeTimer);
+    const type = el.dataset.type;
+    if (SNACKS[type].wear) {
+      // put it on like a hat: float to the top of his head, no munching
+      el.classList.add('wear');
+      el.style.transition = 'transform .25s ease-out, opacity .25s .1s';
+      place(el, o.left + o.width / 2 - el.offsetWidth / 2 + scrollX, o.top - el.offsetHeight * 0.3 + scrollY);
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 380);
+      st.action = null; st.rot = 0; st.sv += 4;
+      setMood(SNACKS[type].mood);
+      schedule(rand(45, 90));
+      return;
+    }
     el.classList.add('gulp');
     el.style.transition = 'transform .2s ease-in, opacity .2s';
     place(el, o.left + o.width / 2 - el.offsetWidth / 2 + scrollX, o.top + o.height * 0.62 - el.offsetHeight / 2 + scrollY);
     el.style.opacity = '0';
     setTimeout(() => el.remove(), 260);
     // munch where he is (a snack calms him down if he was mad)
-    st.food = el.dataset.type;
+    st.food = type;
     st.action = 'eat'; st.actionT = 3; st.munchT = 0; st.munchOn = false; st.rot = 0;
     if (!st.onGround) st.vy = Math.max(st.vy, 200);
     schedule(rand(45, 90));

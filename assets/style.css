@@ -53,8 +53,8 @@ img { max-width: 100%; display: block; }
 #editBtn { position: absolute; top: 14px; right: 14px; z-index: 4; }
 
 .ogata, .ogata-shadow { position: absolute; left: 0; top: 0; will-change: transform; }
-.ogata { width: var(--og); z-index: 3; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.ogata img { width: 100%; height: auto; transform-origin: 50% 100%; pointer-events: none; }
+.ogata { width: var(--og); aspect-ratio: 256 / 283; z-index: 3; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.ogata img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; transform-origin: 50% 100%; pointer-events: none; }
 .ogata-shadow {
   z-index: 2; width: var(--og); height: calc(var(--og) * .22); border-radius: 50%;
   background: var(--tone-dark);
@@ -68,7 +68,10 @@ img { max-width: 100%; display: block; }
   position: absolute; left: 0; top: 0; z-index: 60; width: 54px; cursor: grab; touch-action: none;
   will-change: transform; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
-.snack.anko { width: 86px; }
+.snack.anko, .snack.sushi { width: 86px; }
+.snack.riceball { width: 56px; }
+.snack.tattoo { width: 78px; }
+.snack.wear .sn-anim { animation: none; transform: scale(.8); transition: transform .25s; }
 .snack img { width: 100%; height: auto; display: block; pointer-events: none; }
 .sn-anim { position: relative; transform-origin: 50% 80%; animation: snack-pop .45s cubic-bezier(.3,1.6,.5,1) both, snack-wobble 1.8s ease-in-out .45s infinite; }
 .sn-shadow { position: absolute; left: 0; top: 0; transform: translate(2px, 3px); transition: transform .15s; }
