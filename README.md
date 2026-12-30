@@ -86,6 +86,9 @@ food photos skipped, uncertain ones marked ⚠️要確認.
   Drag it onto him (hold it near the top or bottom edge to scroll the page) and he munches for 3 s:
   * しいたけ → sad for 30 s
   * あんこう鍋 → happy for 30 s
+  * おにぎり → sleepy for 30 s
+  * お寿司 → cat for 30 s
+  * 刺青人皮 → no munching, he wears it → smug for 30 s
 
 It pauses when the title is scrolled off screen and stays still for people who turn on
 "reduce motion". To swap the faces, replace the PNGs (same size, transparent).
