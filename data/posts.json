@@ -61773,7 +61773,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1650151120122314760",
@@ -61840,7 +61840,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1649974101996621824",
@@ -62322,7 +62322,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1647218172519653378",
@@ -62843,7 +62843,7 @@
    ],
    "confidence": "check",
    "note": "374に同じ絵あり（本人の絵の可能性）",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1641838256538148867",
