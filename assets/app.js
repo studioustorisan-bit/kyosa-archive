@@ -16,6 +16,7 @@
     list: [],          // currently shown posts, in order (for prev/next)
     viewIdx: -1,
     auth: null,        // {token, repo, branch}
+    sel: null,         // Set of selected post ids while choosing several posts (編集モード)
   };
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -165,8 +166,9 @@
     let badge = '';
     if (S.edit && p.hidden) { cls.push('is-hidden'); badge = '<span class="badge hidden">非表示</span>'; }
     else if (S.edit && p.confidence === 'check') { cls.push('is-check'); badge = '<span class="badge check">！要確認</span>'; }
+    if (S.sel) { cls.push('selectable'); if (S.sel.has(p.id)) cls.push('is-sel'); }
     return `<button type="button" class="${cls.join(' ')}" data-i="${i}">
-      <div class="thumb">${img ? `<img src="${esc(img.thumb)}" alt="" loading="lazy" decoding="async">` : ''}</div>
+      <div class="thumb">${img ? `<img src="${esc(img.thumb)}" alt="" loading="lazy" decoding="async">` : ''}${S.sel ? `<span class="selbox" aria-hidden="true">${S.sel.has(p.id) ? '✓' : ''}</span>` : ''}</div>
       ${badge}${p.images.length > 1 ? `<span class="count">${p.images.length}枚</span>` : ''}${p.images.some((im) => im.video) ? '<span class="play" aria-label="動画">▶</span>' : ''}
       <div class="meta"><time>${fmtDate(p.date)}</time><div class="ctags">${esc(shown)}</div></div>
     </button>`;
@@ -225,7 +227,7 @@
   document.addEventListener('click', (e) => {
     const t = e.target.closest('button, a');
     if (!t) return;
-    if (t.dataset.i !== undefined && t.classList.contains('card')) return openViewer(+t.dataset.i);
+    if (t.dataset.i !== undefined && t.classList.contains('card')) return S.sel ? toggleSel(t) : openViewer(+t.dataset.i);
     if (t.id === 'moreBtn') return showMore();
     if (t.dataset.tag !== undefined) { S.tags.has(t.dataset.tag) ? S.tags.delete(t.dataset.tag) : S.tags.add(t.dataset.tag); return render(); }
     if (t.dataset.untag !== undefined) { S.tags.delete(t.dataset.untag); return render(); }
@@ -365,6 +367,7 @@
   function forget() { sessionStorage.removeItem(STORE_KEY); localStorage.removeItem(STORE_KEY); }
   function exitEdit() {
     forget();
+    endSel();
     S.edit = false; S.auth = null; S.filter = 'all';
     $$('#editFilter button').forEach((b) => b.classList.toggle('on', b.dataset.f === 'all'));
     $('#editBar').hidden = true; $('#editBtn').hidden = false;
@@ -570,6 +573,62 @@
   });
   $('#vEditBtn').addEventListener('click', () => openEditor(S.list[S.viewIdx]));
   $('#newPostBtn').addEventListener('click', () => openEditor(null));
+
+  // ---------- choose several posts → hide / show / delete together ----------
+  function updSelBar() {
+    if (!S.sel) return;
+    const n = S.sel.size;
+    $('#selCount').textContent = `${n}件 選択中`;
+    ['#selHideBtn', '#selShowBtn', '#selDelBtn', '#selNoneBtn'].forEach((id) => { $(id).disabled = !n; });
+  }
+  function startSel() {
+    S.sel = new Set();
+    $('#selBar').hidden = false;
+    document.body.classList.add('selecting');
+    $('#selModeBtn').classList.add('primary');
+    updSelBar(); renderTimeline();
+    toast('投稿をタップして選んでください', false, 3000);
+  }
+  function endSel() {
+    if (!S.sel) return;
+    S.sel = null;
+    $('#selBar').hidden = true;
+    document.body.classList.remove('selecting');
+    $('#selModeBtn').classList.remove('primary');
+    renderTimeline();
+  }
+  function toggleSel(el) {
+    const p = S.list[+el.dataset.i]; if (!p) return;
+    const on = !S.sel.has(p.id);
+    on ? S.sel.add(p.id) : S.sel.delete(p.id);
+    el.classList.toggle('is-sel', on);
+    const box = $('.selbox', el); if (box) box.textContent = on ? '✓' : '';
+    updSelBar();
+  }
+  const selPosts = () => S.posts.filter((p) => S.sel.has(p.id));
+  $('#selModeBtn').addEventListener('click', () => (S.sel ? endSel() : startSel()));
+  $('#selDoneBtn').addEventListener('click', endSel);
+  $('#selAllBtn').addEventListener('click', () => { S.list.forEach((p) => S.sel.add(p.id)); updSelBar(); renderTimeline(); });
+  $('#selNoneBtn').addEventListener('click', () => { S.sel.clear(); updSelBar(); renderTimeline(); });
+  async function setHiddenSel(hide) {
+    const ps = selPosts().filter((p) => !!p.hidden !== hide);
+    if (!ps.length) { toast(hide ? '選んだ投稿はもう非表示です' : '選んだ投稿はもう表示されています'); return; }
+    ps.forEach((p) => { p.hidden = hide; });
+    endSel(); render();
+    await save(`${ps.length}件の投稿を${hide ? '非表示に' : '表示に戻'}しました`);
+  }
+  $('#selHideBtn').addEventListener('click', () => setHiddenSel(true));
+  $('#selShowBtn').addEventListener('click', () => setHiddenSel(false));
+  $('#selDelBtn').addEventListener('click', async () => {
+    const ps = selPosts(); if (!ps.length) return;
+    if (!confirm(`${ps.length}件の投稿を削除しますか？（元に戻せません）\n迷ったら「非表示にする」の方が安全です。`)) return;
+    const gone = new Set(ps);
+    S.posts = S.posts.filter((x) => !gone.has(x));
+    const files = ps.flatMap((p) => p.images.flatMap((im) => [im.full, im.thumb, im.video].filter(Boolean)
+      .map((f) => ({ path: SITE_ROOT() + f, delete: true }))));
+    endSel(); render();
+    await save(`${ps.length}件の投稿を削除`, files);
+  });
 
   // ---------- tag manager ----------
   function renderTagMgr() {

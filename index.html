@@ -32,6 +32,7 @@
   </div>
   <div class="edit-bar-row">
     <button type="button" class="btn primary small" id="newPostBtn">＋ 新しい投稿</button>
+    <button type="button" class="btn small" id="selModeBtn">☑ まとめて選ぶ</button>
     <button type="button" class="btn small" id="tagMgrBtn"># タグの整理</button>
     <button type="button" class="btn small" id="helpBtn">？ 使い方</button>
     <button type="button" class="btn ghost small" id="logoutBtn">編集をやめる</button>
@@ -194,6 +195,16 @@
   <div class="form-actions"><button type="button" class="btn primary" data-close>OK</button></div>
 </dialog>
 
+<div id="selBar" class="sel-bar" hidden>
+  <div class="sel-row"><strong id="selCount">0件 選択中</strong>
+    <button type="button" class="btn small" id="selAllBtn">すべて選ぶ</button>
+    <button type="button" class="btn ghost small" id="selNoneBtn">解除</button>
+    <button type="button" class="btn ghost small" id="selDoneBtn">✕ やめる</button></div>
+  <div class="sel-row">
+    <button type="button" class="btn small" id="selHideBtn">非表示にする</button>
+    <button type="button" class="btn small" id="selShowBtn">表示に戻す</button>
+    <button type="button" class="btn small danger" id="selDelBtn">削除する</button></div>
+</div>
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="assets/app.js"></script>
 <script src="assets/ogata.js"></script>
