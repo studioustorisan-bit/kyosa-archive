@@ -19,11 +19,11 @@
   const FACES = {};
   ['default', 'munch', 'sad', 'happy', 'mad', 'sleepy', 'cat', 'smug'].forEach((f) => { FACES[f] = `img/ogata/${f}.png`; new Image().src = FACES[f]; });
   const SNACKS = {
-    shiitake: { src: 'img/ogata/shiitake.png', shadow: 'img/ogata/shiitake-shadow.png', alt: 'しいたけ', mood: 'sad', weight: 0.6 },
-    anko: { src: 'img/ogata/anko.png', shadow: 'img/ogata/anko-shadow.png', alt: 'あんこう鍋', mood: 'happy', weight: 0.4 },
-    riceball: { src: 'img/ogata/riceball.png', shadow: 'img/ogata/riceball-shadow.png', alt: 'おにぎり', mood: 'sleepy', weight: 0.35 },
-    sushi: { src: 'img/ogata/sushi.png', shadow: 'img/ogata/sushi-shadow.png', alt: 'お寿司', mood: 'cat', weight: 0.3 },
-    tattoo: { src: 'img/ogata/tattoo.png', shadow: 'img/ogata/tattoo-shadow.png', alt: '刺青人皮', mood: 'smug', weight: 0.25, wear: true },
+    shiitake: { src: 'img/ogata/shiitake.png', shadow: 'img/ogata/shiitake-shadow.png', alt: 'しいたけ', mood: 'sad', weight: 1 },
+    anko: { src: 'img/ogata/anko.png', shadow: 'img/ogata/anko-shadow.png', alt: 'あんこう鍋', mood: 'happy', weight: 1 },
+    riceball: { src: 'img/ogata/riceball.png', shadow: 'img/ogata/riceball-shadow.png', alt: 'おにぎり', mood: 'sleepy', weight: 1 },
+    sushi: { src: 'img/ogata/sushi.png', shadow: 'img/ogata/sushi-shadow.png', alt: 'お寿司', mood: 'cat', weight: 1 },
+    tattoo: { src: 'img/ogata/tattoo.png', shadow: 'img/ogata/tattoo-shadow.png', alt: '刺青人皮', mood: 'smug', weight: 1, wear: true },
   };
   function pickSnack() {
     const ks = Object.keys(SNACKS), tot = ks.reduce((a, k) => a + SNACKS[k].weight, 0);
@@ -250,7 +250,7 @@
     const el = snack; if (!el) return;
     snack = null; clearTimeout(lifeTimer);
     if (animated) { el.classList.add('bye'); setTimeout(() => el.remove(), 450); } else el.remove();
-    schedule(rand(30, 80));
+    schedule(rand(15, 40));
   }
   function makeDraggable(el) {
     let ox = 0, oy = 0, id = null, px = 0, py = 0, edgeRaf = 0;
@@ -304,7 +304,7 @@
       setTimeout(() => el.remove(), 380);
       st.action = null; st.rot = 0; st.sv += 4;
       setMood(SNACKS[type].mood);
-      schedule(rand(45, 90));
+      schedule(rand(22, 45));
       return;
     }
     el.classList.add('gulp');
@@ -316,10 +316,10 @@
     st.food = type;
     st.action = 'eat'; st.actionT = 3; st.munchT = 0; st.munchOn = false; st.rot = 0;
     if (!st.onGround) st.vy = Math.max(st.vy, 200);
-    schedule(rand(45, 90));
+    schedule(rand(22, 45));
   }
 
-  schedule(rand(12, 25));
+  schedule(rand(6, 12));
   // handy for testing: kyosaOgata.spawn('anko')
   window.kyosaOgata = { spawn: (type) => { removeSnack(false); spawn(type); }, roll: () => { if (!st.action && st.onGround) startRoll(); }, state: st };
 })();
