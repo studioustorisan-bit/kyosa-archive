@@ -63827,7 +63827,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1629380764251848704",
@@ -63868,7 +63868,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1629233823299866624",
@@ -64376,7 +64376,7 @@
    ],
    "confidence": "check",
    "note": "キャラ要確認",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1623850683509112835",
@@ -64506,7 +64506,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1623617680405037057",
@@ -64601,7 +64601,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1621367852908388352",
@@ -64704,7 +64704,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1620889071777366016",
@@ -66734,7 +66734,7 @@
    ],
    "confidence": "check",
    "note": "キャラ要確認",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1614857357883752448",
