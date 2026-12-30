@@ -3215,7 +3215,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "2085664810189095136",
@@ -15963,7 +15963,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1978300406485663858",
@@ -16205,7 +16205,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1974786124955714012",
@@ -16233,7 +16233,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1974493318999605705",
@@ -18285,7 +18285,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1955917532692680717",
@@ -21847,7 +21847,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1929782068105662633",
@@ -22426,7 +22426,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1925130962989687211",
@@ -23030,7 +23030,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1920879464910614632",
@@ -23060,7 +23060,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1920675398788038859",
@@ -23771,7 +23771,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1914679177783255549",
@@ -24559,7 +24559,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1907013941760561609",
@@ -31462,7 +31462,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1853431267964162271",
@@ -31496,7 +31496,7 @@
    ],
    "confidence": "check",
    "note": "人物要確認",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1853375208436215941",
@@ -35342,7 +35342,7 @@
    ],
    "confidence": "check",
    "note": "人物要確認（月島？）",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1822952968108544093",
@@ -38445,7 +38445,7 @@
    ],
    "confidence": "sure",
    "note": "他の方から頂いたお祝い絵のコラージュ",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1792853185918644289",
