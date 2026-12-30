@@ -65881,7 +65881,7 @@
    ],
    "confidence": "sure",
    "note": "",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1617175118739902464",
@@ -67312,7 +67312,7 @@
    ],
    "confidence": "check",
    "note": "キャラ要確認",
-   "hidden": false
+   "hidden": true
   },
   {
    "id": "1609284629487394816",
